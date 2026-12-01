@@ -1,6 +1,5 @@
 import { TechStack } from "@/components/TechStack";
 import { Container } from "@/components/ui/container";
-import { Reveal } from "@/components/ui/reveal";
 import { Projects } from "@/components/Projects";
 import { Experience } from "@/components/Experience";
 import { Contact } from "@/components/Contact";
@@ -39,30 +38,22 @@ export default function Home() {
           </button>
         </div>
 
+        {/* Each section animates its own content (see <Reveal /> inside the
+            section components) instead of being wrapped as a whole. */}
         <Container className="lg:px-12 xl:px-16 ">
-          <Reveal>
-            <Hero />
-          </Reveal>
+          <Hero />
         </Container>
         <Container className="lg:px-12 xl:px-16 ">
-          <Reveal delay={0.1}>
-            <TechStack />
-          </Reveal>
+          <TechStack />
         </Container>
         <Container className="lg:px-12 xl:px-16 ">
-          <Reveal delay={0.2}>
-            <Projects />
-          </Reveal>
+          <Projects />
         </Container>
         <Container className="lg:px-12 xl:px-16 ">
-          <Reveal delay={0.2}>
-            <Experience />
-          </Reveal>
+          <Experience />
         </Container>
         <Container className="lg:px-12 xl:px-16 ">
-          <Reveal delay={0.2}>
-            <Contact />
-          </Reveal>
+          <Contact />
         </Container>
       </div>
 

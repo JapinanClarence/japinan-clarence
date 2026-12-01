@@ -1,0 +1,764 @@
+From 7a16728f77a3b28ba88cb80eac517078b6183516 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 07:28:08 +0800
+Subject: [PATCH] =?UTF-8?q?=E2=9C=A8=20feat:=20per-content=20slide-up=20an?=
+ =?UTF-8?q?imations=20and=20blur-up=20hero=20image?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Replace the section-level blur + slide Reveal with a per-content slide-up
+  (no blur). Reveal now animates individual blocks, supports `as`, forwards
+  props, plays once, and respects prefers-reduced-motion.
+- Hero: add BlurImage, a blur-up lazy loader with an inline 32px placeholder
+  that sharpens into the full image once loaded; stagger hero content.
+- Projects: animate each project's image and text separately.
+- Experience: animate each entry with a small capped stagger.
+- Section headers, tech stack marquee and contact content animate per item.
+---
+ src/components/Contact.jsx           | 50 +++++++++-----
+ src/components/Experience.jsx        | 11 +++-
+ src/components/Hero.jsx              | 46 +++++++++----
+ src/components/TechStack.jsx         |  6 +-
+ src/components/ui/blur-image.jsx     | 99 ++++++++++++++++++++++++++++
+ src/components/ui/project-card.jsx   | 99 +++++++++++++++-------------
+ src/components/ui/reveal.jsx         | 74 ++++++++++++++-------
+ src/components/ui/section-header.jsx | 19 ++++--
+ src/constants/lqip.js                | 12 ++++
+ src/pages/index.jsx                  | 23 ++-----
+ 10 files changed, 311 insertions(+), 128 deletions(-)
+ create mode 100644 src/components/ui/blur-image.jsx
+ create mode 100644 src/constants/lqip.js
+
+diff --git a/src/components/Contact.jsx b/src/components/Contact.jsx
+index 5300bd3..3fb1549 100644
+--- a/src/components/Contact.jsx
++++ b/src/components/Contact.jsx
+@@ -1,5 +1,6 @@
+ import { Mail, ArrowUpRight } from "lucide-react";
+ import { Button } from "@/components/ui/button";
++import { Reveal } from "@/components/ui/reveal";
+ import { GithubIcon, LinkedinIcon } from "@/components/icons";
+ import data from "@/data/data.json";
+ 
+@@ -25,39 +26,52 @@ export function Contact() {
+       className="scroll-mt-24 md:scroll-mt-28 pt-28 flex flex-col items-center py-10 md:py-16 text-center"
+     >
+       {/* Status badge */}
+-      <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 backdrop-blur px-4 py-1.5 text-xs md:text-sm font-medium shadow-sm">
++      <Reveal className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 backdrop-blur px-4 py-1.5 text-xs md:text-sm font-medium shadow-sm">
+         <span className="relative flex h-2 w-2">
+           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
+           <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
+         </span>
+         {hero.status}
+-      </div>
++      </Reveal>
+ 
+       {/* Heading */}
+-      <h2 className="mt-6 max-w-3xl font-sans font-extrabold uppercase tracking-tight text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-balance">
++      <Reveal
++        as="h2"
++        delay={0.08}
++        className="mt-6 max-w-3xl font-sans font-extrabold uppercase tracking-tight text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-balance"
++      >
+         Got a project worth building?
+-      </h2>
++      </Reveal>
+ 
+       {/* Subtext */}
+-      <p className="mt-4 max-w-md text-sm md:text-base text-muted-foreground text-pretty">
++      <Reveal
++        as="p"
++        delay={0.16}
++        className="mt-4 max-w-md text-sm md:text-base text-muted-foreground text-pretty"
++      >
+         Open to freelance work and full-time opportunities. Send a message
+         and let&apos;s turn the idea into something real.
+-      </p>
++      </Reveal>
+ 
+       {/* CTA */}
+-      <Button
+-        size="lg"
+-        className="mt-8 rounded-full px-6"
+-        onClick={() =>
+-          window.open("mailto:japinanclarence@email.com", "_blank")
+-        }
+-      >
+-        Contact Me
+-        <ArrowUpRight className="size-4" />
+-      </Button>
++      <Reveal delay={0.24} className="mt-8">
++        <Button
++          size="lg"
++          className="rounded-full px-6"
++          onClick={() =>
++            window.open("mailto:japinanclarence@email.com", "_blank")
++          }
++        >
++          Contact Me
++          <ArrowUpRight className="size-4" />
++        </Button>
++      </Reveal>
+ 
+       {/* Socials */}
+-      <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
++      <Reveal
++        delay={0.32}
++        className="mt-10 flex flex-wrap items-center justify-center gap-2"
++      >
+         {socials.map(({ label, href, icon: Icon }) => (
+           <a key={label} href={href} target="_blank" rel="noreferrer">
+             <Button
+@@ -76,7 +90,7 @@ export function Contact() {
+             Email
+           </Button>
+         </a>
+-      </div>
++      </Reveal>
+     </div>
+   );
+ }
+diff --git a/src/components/Experience.jsx b/src/components/Experience.jsx
+index ad854d2..864dc40 100644
+--- a/src/components/Experience.jsx
++++ b/src/components/Experience.jsx
+@@ -1,6 +1,7 @@
+ 
+ import { cn } from "@/lib/utils";
+ import { SectionHeader } from "./ui/section-header";
++import { Reveal } from "./ui/reveal";
+ 
+ export const experience = [
+   // {
+@@ -50,7 +51,13 @@ export const Experience = () => {
+         <div className="absolute left-[5px] top-2 h-full w-[1px] bg-slate-200 dark:bg-zinc-800" />
+ 
+         {experience.map((data, index) => (
+-          <div key={index} className="relative pl-8 group">
++          // Each entry slides up on its own; a small, capped stagger keeps
++          // entries that enter the viewport together from moving in lockstep.
++          <Reveal
++            key={index}
++            delay={Math.min(index, 4) * 0.06}
++            className="relative pl-8 group"
++          >
+             {/* The Bullet - Perfectly centered on the line */}
+             <div className="absolute left-0 top-1.5 size-2.5 rounded-sm dark:bg-white bg-zinc-950 z-10 transition-transform group-hover:scale-125 " />
+ 
+@@ -78,7 +85,7 @@ export const Experience = () => {
+                 {data.duration}
+               </span>
+             </div>
+-          </div>
++          </Reveal>
+         ))}
+       </div>
+     </div>
+diff --git a/src/components/Hero.jsx b/src/components/Hero.jsx
+index 541f8b9..0f0edc4 100644
+--- a/src/components/Hero.jsx
++++ b/src/components/Hero.jsx
+@@ -1,5 +1,8 @@
+ import { Button } from "@/components/ui/button";
++import { BlurImage } from "@/components/ui/blur-image";
++import { Reveal } from "@/components/ui/reveal";
+ import { images } from "@/constants/images";
++import { hero_placeholder } from "@/constants/lqip";
+ import { FileText, Mail, ArrowUpRight } from "lucide-react";
+ import { GithubIcon, LinkedinIcon } from "@/components/icons";
+ import data from "@/data/data.json";
+@@ -28,7 +31,7 @@ export function Hero() {
+       {/* Top content: status badge + big split name */}
+       <div className="relative z-10 flex flex-col gap-4 md:gap-3">
+         {/* Status badge */}
+-        <div className="flex justify-center md:justify-start">
++        <Reveal className="flex justify-center md:justify-start">
+           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 backdrop-blur px-4 py-1.5 text-xs md:text-sm font-medium shadow-sm">
+             <span className="relative flex h-2 w-2">
+               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
+@@ -36,10 +39,13 @@ export function Hero() {
+             </span>
+             {hero.status}
+           </div>
+-        </div>
++        </Reveal>
+ 
+         {/* Big split name */}
+-        <div className="relative text-center md:text-left leading-[0.95]">
++        <Reveal
++          delay={0.08}
++          className="relative text-center md:text-left leading-[0.95]"
++        >
+           <h1 className="font-sans font-extrabold uppercase tracking-tight text-5xl sm:text-6xl md:text-7xl lg:text-8xl">
+             <span
+               className="block md:inline text-transparent"
+@@ -53,7 +59,7 @@ export function Hero() {
+               {hero.lastName}
+             </span>
+           </h1>
+-        </div>
++        </Reveal>
+       </div>
+ 
+       {/* Portrait — on mobile it sits in normal document flow between the name
+@@ -63,10 +69,15 @@ export function Hero() {
+       <div className="pointer-events-none relative z-0 flex items-end justify-center md:absolute md:inset-0 md:z-20">
+         <div className="relative h-[34vh] sm:h-[42vh] md:h-[82%] lg:h-[90%]">
+           <div className="absolute inset-x-0 bottom-0 -z-10 mx-auto h-2/3 w-2/3 rounded-full bg-primary/10 blur-3xl" />
+-          <img
++          {/* Blur-up lazy loader: a tiny blurred placeholder shows instantly,
++              then the full image fades in and sharpens once it has loaded. */}
++          <BlurImage
+             src={images.hero_image}
+             alt={`${hero.firstName} ${hero.lastName}`}
+-            className="h-full w-auto select-none drop-shadow-2xl grayscale"
++            placeholder={hero_placeholder.src}
++            width={hero_placeholder.width}
++            height={hero_placeholder.height}
++            className="h-full select-none drop-shadow-2xl grayscale"
+           />
+         </div>
+       </div>
+@@ -74,11 +85,20 @@ export function Hero() {
+       {/* Role + tagline + CTAs / Socials — sits in front of the portrait near the bottom */}
+       <div className="relative z-10 flex flex-col md:flex-row items-center md:items-end justify-between gap-6 md:gap-8">
+         <div className="max-w-sm text-center md:text-left">
+-          <h2 className="text-lg md:text-xl font-semibold">{hero.role}</h2>
+-          <p className="mt-2 text-sm md:text-base text-muted-foreground text-pretty">
++          <Reveal as="h2" delay={0.16} className="text-lg md:text-xl font-semibold">
++            {hero.role}
++          </Reveal>
++          <Reveal
++            as="p"
++            delay={0.22}
++            className="mt-2 text-sm md:text-base text-muted-foreground text-pretty"
++          >
+             {hero.tagline}
+-          </p>
+-          <div className="mt-5 flex items-center justify-center md:justify-start gap-3">
++          </Reveal>
++          <Reveal
++            delay={0.28}
++            className="mt-5 flex items-center justify-center md:justify-start gap-3"
++          >
+             <Button
+               size="sm"
+               className="rounded-full px-5"
+@@ -99,10 +119,10 @@ export function Hero() {
+                 Resume
+               </Button>
+             </a>
+-          </div>
++          </Reveal>
+         </div>
+ 
+-        <div className="flex md:flex-col items-center gap-2">
++        <Reveal delay={0.34} className="flex md:flex-col items-center gap-2">
+           {socials.map(({ label, href, icon: Icon }) => (
+             <a key={label} href={href} target="_blank" rel="noreferrer">
+               <Button
+@@ -121,7 +141,7 @@ export function Hero() {
+               Email
+             </Button>
+           </a>
+-        </div>
++        </Reveal>
+       </div>
+     </div>
+   );
+diff --git a/src/components/TechStack.jsx b/src/components/TechStack.jsx
+index 446d67b..c06ed52 100644
+--- a/src/components/TechStack.jsx
++++ b/src/components/TechStack.jsx
+@@ -14,6 +14,7 @@ import {
+ } from "@/components/icons";
+ import { TechStackCard } from "./ui/techstack-card";
+ import { SectionHeader } from "./ui/section-header";
++import { Reveal } from "./ui/reveal";
+ 
+ const techStack = [
+   {
+@@ -82,7 +83,8 @@ export function TechStack() {
+         title="Tech Stack"
+         subtitle="Here are some of the technologies I have worked with."
+       />
+-      <div
++      <Reveal
++        delay={0.12}
+         className={
+           "mt-8 overflow-hidden " +
+           "[mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
+@@ -93,7 +95,7 @@ export function TechStack() {
+             <TechStackCard key={i} {...tech} />
+           ))}
+         </div>
+-      </div>
++      </Reveal>
+     </div>
+   );
+ }
+diff --git a/src/components/ui/blur-image.jsx b/src/components/ui/blur-image.jsx
+new file mode 100644
+index 0000000..3c780be
+--- /dev/null
++++ b/src/components/ui/blur-image.jsx
+@@ -0,0 +1,99 @@
++import { useEffect, useRef, useState } from "react";
++import { cn } from "@/lib/utils";
++
++/**
++ * Blur-up lazy loader for an image.
++ *
++ * While the full-size image is downloading, a tiny inline `placeholder`
++ * (a base64 data URI, so it's available instantly) is shown scaled up and
++ * blurred. Once the real image has loaded it fades in and sharpens from blur
++ * to crisp, cross-fading over the placeholder.
++ *
++ * `width` / `height` are the full image's natural dimensions. They reserve
++ * the correct aspect ratio up front so the layout doesn't jump when the image
++ * arrives. Size the component through `className` (e.g. `h-full`); the width
++ * follows from the aspect ratio.
++ *
++ * Without a `placeholder` it falls back to a soft pulsing block, then the same
++ * blur-to-sharp reveal.
++ *
++ * <BlurImage
++ *   src={photo}
++ *   alt="Me"
++ *   placeholder={tiny}
++ *   width={1346}
++ *   height={1346}
++ *   className="h-64"
++ * />
++ */
++export function BlurImage({
++  src,
++  alt,
++  placeholder,
++  width,
++  height,
++  className,
++  imgClassName,
++  ...props
++}) {
++  const imgRef = useRef(null);
++  const [loaded, setLoaded] = useState(false);
++
++  // The image may already be in the browser cache and finish loading before
++  // React attaches `onLoad`, so check `complete` once on mount.
++  useEffect(() => {
++    const img = imgRef.current;
++    if (img && img.complete && img.naturalWidth > 0) {
++      setLoaded(true);
++    }
++  }, [src]);
++
++  return (
++    <div
++      className={cn("relative", className)}
++      style={width && height ? { aspectRatio: `${width} / ${height}` } : undefined}
++    >
++      {placeholder ? (
++        <img
++          src={placeholder}
++          alt=""
++          aria-hidden="true"
++          draggable={false}
++          className={cn(
++            "absolute inset-0 h-full w-full scale-105 blur-2xl",
++            "transition-opacity duration-700 ease-out",
++            loaded ? "opacity-0" : "opacity-100",
++            imgClassName
++          )}
++        />
++      ) : (
++        <div
++          aria-hidden="true"
++          className={cn(
++            "absolute inset-0 rounded-full bg-primary/10 blur-2xl",
++            "transition-opacity duration-700 ease-out",
++            loaded ? "opacity-0" : "opacity-100 animate-pulse"
++          )}
++        />
++      )}
++
++      <img
++        ref={imgRef}
++        src={src}
++        alt={alt}
++        width={width}
++        height={height}
++        draggable={false}
++        decoding="async"
++        onLoad={() => setLoaded(true)}
++        className={cn(
++          "absolute inset-0 h-full w-full",
++          "transition-[filter,opacity,transform] duration-700 ease-out",
++          loaded ? "opacity-100 blur-0 scale-100" : "opacity-0 blur-xl scale-[1.02]",
++          imgClassName
++        )}
++        {...props}
++      />
++    </div>
++  );
++}
+diff --git a/src/components/ui/project-card.jsx b/src/components/ui/project-card.jsx
+index 1e29d55..1dc8ae5 100644
+--- a/src/components/ui/project-card.jsx
++++ b/src/components/ui/project-card.jsx
+@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
+ import { ExternalLink, Github } from "lucide-react";
+ import { Button } from "./button";
+ import { Badge } from "./badge";
++import { Reveal } from "./reveal";
+ import { useTheme } from "../theme/theme-provider";
+ 
+ const ProjectCardImage = ({ images, title }) => {
+@@ -20,7 +21,7 @@ const ProjectCardImage = ({ images, title }) => {
+   }, [images]);
+ 
+   return (
+-    <div className="relative w-full md:w-2/5 aspect-video md:aspect-[4/3] md:max-h-64 lg:max-h-72 bg-slate-700 overflow-hidden rounded-lg border dark:border-zinc-500 shrink-0">
++    <Reveal className="relative w-full md:w-2/5 aspect-video md:aspect-[4/3] md:max-h-64 lg:max-h-72 bg-slate-700 overflow-hidden rounded-lg border dark:border-zinc-500 shrink-0">
+       {images?.map((src, index) => (
+         <div
+           key={src}
+@@ -50,7 +51,7 @@ const ProjectCardImage = ({ images, title }) => {
+           ))}
+         </div>
+       )}
+-    </div>
++    </Reveal>
+   );
+ };
+ 
+@@ -72,53 +73,57 @@ export const ProjectCard = ({ data, orientation }) => {
+       </div> */}
+       <ProjectCardImage images={data.image} title={data.title} />
+ 
+-      <div
+-        className={
+-          "group md:hover:translate-x-2 transition-translate duration-300 ease-out md:w-3/5"
+-        }
+-      >
+-        <h2 className="text-base md:text-lg font-semibold mb-2">
+-          {data.title}
+-          {data.inProgress && (
+-            <Badge className={"ml-1 shadow-sm"} variant={"outline"}>
+-              In Progress
+-            </Badge>
+-          )}
+-        </h2>
+-        <p className="text-sm text-muted-foreground leading-relaxed">
+-          {data.description}
+-        </p>
+-        <div className="mt-3 flex gap-2 flex-wrap">
+-          {data?.tech?.map((t, index) => (
+-            <Badge
+-              className={"shadow-sm"}
+-              key={index}
+-              variant={isDark ? "default" : "outline"}
+-            >
+-              {t}
+-            </Badge>
+-          ))}
+-        </div>
+-        <div className="mt-2 overflow-hidden">
+-          <button className="opacity-0 group-hover:opacity-100 transition-all ease-in text-sm font-medium px-2.5 py-0.5 bg-gradient-to-r hover:bg-gradient-to-br from-neutral-200/10 to-neutral-600/10 backdrop-blur-md border rounded-full">
+-            {data.websiteLink ? (
+-              <a
+-                href={data.websiteLink}
+-                className="inline-flex  items-center gap-1"
+-              >
+-                <ExternalLink className="size-3.5" /> view demo
+-              </a>
+-            ) : (
+-              <a
+-                href={data.githubLink}
+-                className="inline-flex  items-center gap-1"
+-              >
+-                <Github className="size-3.5" /> view source
+-              </a>
++      {/* Outer Reveal owns the slide-up transform; the inner div keeps the
++          hover nudge so the two transforms don't fight over the same element. */}
++      <Reveal delay={0.12} className="md:w-3/5">
++        <div
++          className={
++            "group md:hover:translate-x-2 transition-translate duration-300 ease-out"
++          }
++        >
++          <h2 className="text-base md:text-lg font-semibold mb-2">
++            {data.title}
++            {data.inProgress && (
++              <Badge className={"ml-1 shadow-sm"} variant={"outline"}>
++                In Progress
++              </Badge>
+             )}
+-          </button>
++          </h2>
++          <p className="text-sm text-muted-foreground leading-relaxed">
++            {data.description}
++          </p>
++          <div className="mt-3 flex gap-2 flex-wrap">
++            {data?.tech?.map((t, index) => (
++              <Badge
++                className={"shadow-sm"}
++                key={index}
++                variant={isDark ? "default" : "outline"}
++              >
++                {t}
++              </Badge>
++            ))}
++          </div>
++          <div className="mt-2 overflow-hidden">
++            <button className="opacity-0 group-hover:opacity-100 transition-all ease-in text-sm font-medium px-2.5 py-0.5 bg-gradient-to-r hover:bg-gradient-to-br from-neutral-200/10 to-neutral-600/10 backdrop-blur-md border rounded-full">
++              {data.websiteLink ? (
++                <a
++                  href={data.websiteLink}
++                  className="inline-flex  items-center gap-1"
++                >
++                  <ExternalLink className="size-3.5" /> view demo
++                </a>
++              ) : (
++                <a
++                  href={data.githubLink}
++                  className="inline-flex  items-center gap-1"
++                >
++                  <Github className="size-3.5" /> view source
++                </a>
++              )}
++            </button>
++          </div>
+         </div>
+-      </div>
++      </Reveal>
+     </div>
+   );
+ };
+diff --git a/src/components/ui/reveal.jsx b/src/components/ui/reveal.jsx
+index 319000a..404303d 100644
+--- a/src/components/ui/reveal.jsx
++++ b/src/components/ui/reveal.jsx
+@@ -1,40 +1,66 @@
+-import { motion } from "motion/react";
++import { motion, useReducedMotion } from "motion/react";
+ 
+ /**
+- * Wraps a section so it blurs + fades + slides as it enters/leaves the
+- * viewport — similar to Apple's scroll storytelling. Since `once` defaults
+- * to false, the effect reverses when the section scrolls back out of view
+- * (e.g. the Hero section blurs out as you scroll down into Tech Stack).
++ * Slides a single piece of content up + fades it in as it scrolls into view.
++ * Use it on individual content blocks (a heading, a paragraph, a card, a list
++ * item) rather than on whole sections, so each piece animates on its own as
++ * the reader reaches it.
+  *
+- * `amount` is a fraction of the CHILD's own height, not the viewport's —
+- * for a section taller than the viewport (Projects, Experience on mobile),
+- * a value like 0.5 can require scrolling far into the section, well past
+- * its top edge, before that much of it has ever been on screen at once,
+- * leaving a stretch of blank space beforehand. `amount = "some"` instead
+- * triggers as soon as a single pixel is visible, so long sections reveal
+- * right as they enter, regardless of how tall they are relative to the
+- * viewport (which varies a lot between mobile and desktop).
++ * `as` picks the rendered element (defaults to "div"), so a heading stays an
++ * <h2> and a paragraph stays a <p>. Extra props (id, aria-*, etc.) and
++ * `className` are forwarded to that element.
+  *
+- * <Reveal><TechStack /></Reveal>
++ * `once` defaults to true: content slides up the first time it appears and
++ * then stays put, so scrolling back up doesn't replay the animation.
++ *
++ * `amount = "some"` fires as soon as a single pixel is visible, so tall items
++ * (e.g. a project card stacked on mobile) still reveal right as they enter;
++ * `margin` shifts the trigger line slightly up from the bottom of the viewport
++ * so items don't start animating while barely on screen.
++ *
++ * Don't put this on an element that relies on its own CSS `transform` (e.g. a
++ * Tailwind `hover:translate-*`): motion writes an inline transform that would
++ * override it. Wrap that element instead and let this component be the outer
++ * layer.
++ *
++ * <Reveal as="h2" delay={0.1}>Selected Work</Reveal>
+  */
+ export function Reveal({
+   children,
++  as = "div",
+   className,
+-  y = 48,
+-  blur = 14,
+-  amount = "some",
+-  once = false,
++  y = 32,
+   delay = 0,
++  duration = 0.6,
++  once = true,
++  amount = "some",
++  margin = "0px 0px -8% 0px",
++  ...props
+ }) {
++  const reduceMotion = useReducedMotion();
++
++  // Respect the OS "reduce motion" setting: render the content as-is.
++  if (reduceMotion) {
++    const Tag = as;
++    return (
++      <Tag className={className} {...props}>
++        {children}
++      </Tag>
++    );
++  }
++
++  const MotionTag = motion[as] ?? motion.div;
++
+   return (
+-    <motion.div
++    <MotionTag
+       className={className}
+-      initial={{ opacity: 0, y, filter: `blur(${blur}px)` }}
+-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+-      viewport={{ once, amount }}
+-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay }}
++      initial={{ opacity: 0, y }}
++      whileInView={{ opacity: 1, y: 0 }}
++      viewport={{ once, amount, margin }}
++      transition={{ duration, ease: [0.22, 1, 0.36, 1], delay }}
++      {...props}
+     >
+       {children}
+-    </motion.div>
++    </MotionTag>
+   );
+ }
+diff --git a/src/components/ui/section-header.jsx b/src/components/ui/section-header.jsx
+index 74771db..61bbdd4 100644
+--- a/src/components/ui/section-header.jsx
++++ b/src/components/ui/section-header.jsx
+@@ -1,5 +1,6 @@
+ import React from "react";
+ import { cn } from "@/lib/utils";
++import { Reveal } from "./reveal";
+ 
+ /**
+  * Reusable section header used across sections that need the
+@@ -28,7 +29,11 @@ export function SectionHeader({
+       )}
+     >
+       {backgroundText && (
+-        <span
++        // Decorative label: fades in only (no slide) so it doesn't drift
++        // away from the title it sits behind.
++        <Reveal
++          as="span"
++          y={0}
+           aria-hidden="true"
+           className={cn(
+             "pointer-events-none select-none absolute inset-x-0 -top-2 md:-top-6",
+@@ -38,11 +43,11 @@ export function SectionHeader({
+           )}
+         >
+           {backgroundText}
+-        </span>
++        </Reveal>
+       )}
+ 
+       <div className="relative">
+-        <div
++        <Reveal
+           className={cn(
+             "flex items-baseline gap-3",
+             meta && align !== "center" ? "justify-between" : "justify-center",
+@@ -58,16 +63,18 @@ export function SectionHeader({
+               {meta}
+             </span>
+           )}
+-        </div>
++        </Reveal>
+         {subtitle && (
+-          <p
++          <Reveal
++            as="p"
++            delay={0.08}
+             className={cn(
+               "mt-3 text-sm md:text-base text-muted-foreground text-pretty",
+               align === "center" ? "mx-auto max-w-xl" : "max-w-xl"
+             )}
+           >
+             {subtitle}
+-          </p>
++          </Reveal>
+         )}
+       </div>
+     </div>
+diff --git a/src/constants/lqip.js b/src/constants/lqip.js
+new file mode 100644
+index 0000000..37e1aa6
+--- /dev/null
++++ b/src/constants/lqip.js
+@@ -0,0 +1,12 @@
++// Tiny (32px) inline placeholder for the hero image, shown blurred while the
++// full-size image loads (see components/ui/blur-image.jsx).
++//
++// Regenerate whenever the hero photo is swapped:
++//   convert src/assets/japinan-profile.png -resize 32x32 -strip png:- | base64 -w0
++// and paste the output after "data:image/png;base64,". Update width/height to
++// the new photo's natural size so the layout reserves the right aspect ratio.
++export const hero_placeholder = {
++  src: "data:image/png;base64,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",
++  width: 1346,
++  height: 1346,
++};
+diff --git a/src/pages/index.jsx b/src/pages/index.jsx
+index 666d680..01640d1 100644
+--- a/src/pages/index.jsx
++++ b/src/pages/index.jsx
+@@ -1,6 +1,5 @@
+ import { TechStack } from "@/components/TechStack";
+ import { Container } from "@/components/ui/container";
+-import { Reveal } from "@/components/ui/reveal";
+ import { Projects } from "@/components/Projects";
+ import { Experience } from "@/components/Experience";
+ import { Contact } from "@/components/Contact";
+@@ -39,30 +38,22 @@ export default function Home() {
+           </button>
+         </div>
+ 
++        {/* Each section animates its own content (see <Reveal /> inside the
++            section components) instead of being wrapped as a whole. */}
+         <Container className="lg:px-12 xl:px-16 ">
+-          <Reveal>
+-            <Hero />
+-          </Reveal>
++          <Hero />
+         </Container>
+         <Container className="lg:px-12 xl:px-16 ">
+-          <Reveal delay={0.1}>
+-            <TechStack />
+-          </Reveal>
++          <TechStack />
+         </Container>
+         <Container className="lg:px-12 xl:px-16 ">
+-          <Reveal delay={0.2}>
+-            <Projects />
+-          </Reveal>
++          <Projects />
+         </Container>
+         <Container className="lg:px-12 xl:px-16 ">
+-          <Reveal delay={0.2}>
+-            <Experience />
+-          </Reveal>
++          <Experience />
+         </Container>
+         <Container className="lg:px-12 xl:px-16 ">
+-          <Reveal delay={0.2}>
+-            <Contact />
+-          </Reveal>
++          <Contact />
+         </Container>
+       </div>
+ 
+-- 
+2.43.0
+

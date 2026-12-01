@@ -1,5 +1,6 @@
 import React from "react";
 import { cn } from "@/lib/utils";
+import { Reveal } from "./reveal";
 
 /**
  * Reusable section header used across sections that need the
@@ -28,7 +29,12 @@ export function SectionHeader({
       )}
     >
       {backgroundText && (
-        <span
+        // Decorative label: fades in only (no slide) so it doesn't drift
+        // away from the title it sits behind.
+        <Reveal
+          as="span"
+          y={0}
+          blur={0}
           aria-hidden="true"
           className={cn(
             "pointer-events-none select-none absolute inset-x-0 -top-2 md:-top-6",
@@ -38,11 +44,11 @@ export function SectionHeader({
           )}
         >
           {backgroundText}
-        </span>
+        </Reveal>
       )}
 
       <div className="relative">
-        <div
+        <Reveal
           className={cn(
             "flex items-baseline gap-3",
             meta && align !== "center" ? "justify-between" : "justify-center",
@@ -58,16 +64,18 @@ export function SectionHeader({
               {meta}
             </span>
           )}
-        </div>
+        </Reveal>
         {subtitle && (
-          <p
+          <Reveal
+            as="p"
+            delay={0.08}
             className={cn(
               "mt-3 text-sm md:text-base text-muted-foreground text-pretty",
               align === "center" ? "mx-auto max-w-xl" : "max-w-xl"
             )}
           >
             {subtitle}
-          </p>
+          </Reveal>
         )}
       </div>
     </div>

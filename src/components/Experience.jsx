@@ -1,6 +1,7 @@
 
 import { cn } from "@/lib/utils";
 import { SectionHeader } from "./ui/section-header";
+import { Reveal } from "./ui/reveal";
 
 export const experience = [
   // {
@@ -50,7 +51,13 @@ export const Experience = () => {
         <div className="absolute left-[5px] top-2 h-full w-[1px] bg-slate-200 dark:bg-zinc-800" />
 
         {experience.map((data, index) => (
-          <div key={index} className="relative pl-8 group">
+          // Each entry slides up on its own; a small, capped stagger keeps
+          // entries that enter the viewport together from moving in lockstep.
+          <Reveal
+            key={index}
+            delay={Math.min(index, 4) * 0.06}
+            className="relative pl-8 group"
+          >
             {/* The Bullet - Perfectly centered on the line */}
             <div className="absolute left-0 top-1.5 size-2.5 rounded-sm dark:bg-white bg-zinc-950 z-10 transition-transform group-hover:scale-125 " />
 
@@ -78,7 +85,7 @@ export const Experience = () => {
                 {data.duration}
               </span>
             </div>
-          </div>
+          </Reveal>
         ))}
       </div>
     </div>

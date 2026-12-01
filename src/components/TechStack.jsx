@@ -14,6 +14,7 @@ import {
 } from "@/components/icons";
 import { TechStackCard } from "./ui/techstack-card";
 import { SectionHeader } from "./ui/section-header";
+import { Reveal } from "./ui/reveal";
 
 const techStack = [
   {
@@ -82,7 +83,8 @@ export function TechStack() {
         title="Tech Stack"
         subtitle="Here are some of the technologies I have worked with."
       />
-      <div
+      <Reveal
+        delay={0.12}
         className={
           "mt-8 overflow-hidden " +
           "[mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
@@ -93,7 +95,7 @@ export function TechStack() {
             <TechStackCard key={i} {...tech} />
           ))}
         </div>
-      </div>
+      </Reveal>
     </div>
   );
 }

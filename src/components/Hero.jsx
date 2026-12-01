@@ -1,5 +1,8 @@
 import { Button } from "@/components/ui/button";
+import { BlurImage } from "@/components/ui/blur-image";
+import { Reveal } from "@/components/ui/reveal";
 import { images } from "@/constants/images";
+import { hero_placeholder } from "@/constants/lqip";
 import { FileText, Mail, ArrowUpRight } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import data from "@/data/data.json";
@@ -28,7 +31,7 @@ export function Hero() {
       {/* Top content: status badge + big split name */}
       <div className="relative z-10 flex flex-col gap-4 md:gap-3">
         {/* Status badge */}
-        <div className="flex justify-center md:justify-start">
+        <Reveal className="flex justify-center md:justify-start">
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 backdrop-blur px-4 py-1.5 text-xs md:text-sm font-medium shadow-sm">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
@@ -36,10 +39,13 @@ export function Hero() {
             </span>
             {hero.status}
           </div>
-        </div>
+        </Reveal>
 
         {/* Big split name */}
-        <div className="relative text-center md:text-left leading-[0.95]">
+        <Reveal
+          delay={0.08}
+          className="relative text-center md:text-left leading-[0.95]"
+        >
           <h1 className="font-sans font-extrabold uppercase tracking-tight text-5xl sm:text-6xl md:text-7xl lg:text-8xl">
             <span
               className="block md:inline text-transparent"
@@ -53,7 +59,7 @@ export function Hero() {
               {hero.lastName}
             </span>
           </h1>
-        </div>
+        </Reveal>
       </div>
 
       {/* Portrait — on mobile it sits in normal document flow between the name
@@ -63,10 +69,15 @@ export function Hero() {
       <div className="pointer-events-none relative z-0 flex items-end justify-center md:absolute md:inset-0 md:z-20">
         <div className="relative h-[34vh] sm:h-[42vh] md:h-[82%] lg:h-[90%]">
           <div className="absolute inset-x-0 bottom-0 -z-10 mx-auto h-2/3 w-2/3 rounded-full bg-primary/10 blur-3xl" />
-          <img
+          {/* Blur-up lazy loader: a tiny blurred placeholder shows instantly,
+              then the full image fades in and sharpens once it has loaded. */}
+          <BlurImage
             src={images.hero_image}
             alt={`${hero.firstName} ${hero.lastName}`}
-            className="h-full w-auto select-none drop-shadow-2xl grayscale"
+            placeholder={hero_placeholder.src}
+            width={hero_placeholder.width}
+            height={hero_placeholder.height}
+            className="h-full select-none drop-shadow-2xl grayscale"
           />
         </div>
       </div>
@@ -74,11 +85,20 @@ export function Hero() {
       {/* Role + tagline + CTAs / Socials — sits in front of the portrait near the bottom */}
       <div className="relative z-10 flex flex-col md:flex-row items-center md:items-end justify-between gap-6 md:gap-8">
         <div className="max-w-sm text-center md:text-left">
-          <h2 className="text-lg md:text-xl font-semibold">{hero.role}</h2>
-          <p className="mt-2 text-sm md:text-base text-muted-foreground text-pretty">
+          <Reveal as="h2" delay={0.16} className="text-lg md:text-xl font-semibold">
+            {hero.role}
+          </Reveal>
+          <Reveal
+            as="p"
+            delay={0.22}
+            className="mt-2 text-sm md:text-base text-muted-foreground text-pretty"
+          >
             {hero.tagline}
-          </p>
-          <div className="mt-5 flex items-center justify-center md:justify-start gap-3">
+          </Reveal>
+          <Reveal
+            delay={0.28}
+            className="mt-5 flex items-center justify-center md:justify-start gap-3"
+          >
             <Button
               size="sm"
               className="rounded-full px-5"
@@ -99,10 +119,10 @@ export function Hero() {
                 Resume
               </Button>
             </a>
-          </div>
+          </Reveal>
         </div>
 
-        <div className="flex md:flex-col items-center gap-2">
+        <Reveal delay={0.34} className="flex md:flex-col items-center gap-2">
           {socials.map(({ label, href, icon: Icon }) => (
             <a key={label} href={href} target="_blank" rel="noreferrer">
               <Button
@@ -121,7 +141,7 @@ export function Hero() {
               Email
             </Button>
           </a>
-        </div>
+        </Reveal>
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ExternalLink, Github } from "lucide-react";
 import { Button } from "./button";
 import { Badge } from "./badge";
+import { Reveal } from "./reveal";
 import { useTheme } from "../theme/theme-provider";
 
 const ProjectCardImage = ({ images, title }) => {
@@ -20,7 +21,7 @@ const ProjectCardImage = ({ images, title }) => {
   }, [images]);
 
   return (
-    <div className="relative w-full md:w-2/5 aspect-video md:aspect-[4/3] md:max-h-64 lg:max-h-72 bg-slate-700 overflow-hidden rounded-lg border dark:border-zinc-500 shrink-0">
+    <Reveal className="relative w-full md:w-2/5 aspect-video md:aspect-[4/3] md:max-h-64 lg:max-h-72 bg-slate-700 overflow-hidden rounded-lg border dark:border-zinc-500 shrink-0">
       {images?.map((src, index) => (
         <div
           key={src}
@@ -50,7 +51,7 @@ const ProjectCardImage = ({ images, title }) => {
           ))}
         </div>
       )}
-    </div>
+    </Reveal>
   );
 };
 
@@ -72,53 +73,57 @@ export const ProjectCard = ({ data, orientation }) => {
       </div> */}
       <ProjectCardImage images={data.image} title={data.title} />
 
-      <div
-        className={
-          "group md:hover:translate-x-2 transition-translate duration-300 ease-out md:w-3/5"
-        }
-      >
-        <h2 className="text-base md:text-lg font-semibold mb-2">
-          {data.title}
-          {data.inProgress && (
-            <Badge className={"ml-1 shadow-sm"} variant={"outline"}>
-              In Progress
-            </Badge>
-          )}
-        </h2>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          {data.description}
-        </p>
-        <div className="mt-3 flex gap-2 flex-wrap">
-          {data?.tech?.map((t, index) => (
-            <Badge
-              className={"shadow-sm"}
-              key={index}
-              variant={isDark ? "default" : "outline"}
-            >
-              {t}
-            </Badge>
-          ))}
-        </div>
-        <div className="mt-2 overflow-hidden">
-          <button className="opacity-0 group-hover:opacity-100 transition-all ease-in text-sm font-medium px-2.5 py-0.5 bg-gradient-to-r hover:bg-gradient-to-br from-neutral-200/10 to-neutral-600/10 backdrop-blur-md border rounded-full">
-            {data.websiteLink ? (
-              <a
-                href={data.websiteLink}
-                className="inline-flex  items-center gap-1"
-              >
-                <ExternalLink className="size-3.5" /> view demo
-              </a>
-            ) : (
-              <a
-                href={data.githubLink}
-                className="inline-flex  items-center gap-1"
-              >
-                <Github className="size-3.5" /> view source
-              </a>
+      {/* Outer Reveal owns the slide-up transform; the inner div keeps the
+          hover nudge so the two transforms don't fight over the same element. */}
+      <Reveal delay={0.12} className="md:w-3/5">
+        <div
+          className={
+            "group md:hover:translate-x-2 transition-translate duration-300 ease-out"
+          }
+        >
+          <h2 className="text-base md:text-lg font-semibold mb-2">
+            {data.title}
+            {data.inProgress && (
+              <Badge className={"ml-1 shadow-sm"} variant={"outline"}>
+                In Progress
+              </Badge>
             )}
-          </button>
+          </h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            {data.description}
+          </p>
+          <div className="mt-3 flex gap-2 flex-wrap">
+            {data?.tech?.map((t, index) => (
+              <Badge
+                className={"shadow-sm"}
+                key={index}
+                variant={isDark ? "default" : "outline"}
+              >
+                {t}
+              </Badge>
+            ))}
+          </div>
+          <div className="mt-2 overflow-hidden">
+            <button className="opacity-0 group-hover:opacity-100 transition-all ease-in text-sm font-medium px-2.5 py-0.5 bg-gradient-to-r hover:bg-gradient-to-br from-neutral-200/10 to-neutral-600/10 backdrop-blur-md border rounded-full">
+              {data.websiteLink ? (
+                <a
+                  href={data.websiteLink}
+                  className="inline-flex  items-center gap-1"
+                >
+                  <ExternalLink className="size-3.5" /> view demo
+                </a>
+              ) : (
+                <a
+                  href={data.githubLink}
+                  className="inline-flex  items-center gap-1"
+                >
+                  <Github className="size-3.5" /> view source
+                </a>
+              )}
+            </button>
+          </div>
         </div>
-      </div>
+      </Reveal>
     </div>
   );
 };
