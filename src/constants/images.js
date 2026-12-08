@@ -13,6 +13,7 @@ import timetap_preview3 from "@/assets/projects/timetap-preview3.png"
 import rgan_1 from "@/assets/projects/rganxi_1.png";
 import rgan_2 from "@/assets/projects/rganxi_2.png";
 import rgan_3 from "@/assets/projects/rganxi_3.png";
+import ahtabay from "@/assets/projects/ahtabay.jpeg";
 // TODO: swap for the new cutout/portrait photo once ready — used as the Hero placeholder
 import hero_image from "@/assets/japinan-profile.png";
 
@@ -32,5 +33,6 @@ export const images = {
     rgan_1,
     rgan_2,
     rgan_3,
-    hero_image
+    hero_image,
+    ahtabay,
 }

@@ -3,6 +3,14 @@ import { SectionHeader } from "./ui/section-header";
 import { images } from "@/constants/images";
 
 export const projects = [
+   {
+    title: "AhTabay!",
+    description:
+      "AhTabay! (Asa ta, bay?) is a travel-planning mobile app that helps travelers discover places, manage active trips, and organize itineraries with a clean, friendly interface and subtle local character.",
+    image: [images.ahtabay],
+    githubLink: "https://github.com/JapinanClarence/AhTabay.git",
+    tech: ["ReactNative", "Supabase", "TypeScript", "Mapbox", "SqlLite"],
+  },
   {
     title: "RGAN XI",
     description:
