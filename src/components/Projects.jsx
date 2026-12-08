@@ -10,6 +10,7 @@ export const projects = [
     image: [images.ahtabay],
     githubLink: "https://github.com/JapinanClarence/AhTabay.git",
     tech: ["ReactNative", "Supabase", "TypeScript", "Mapbox", "SqlLite"],
+    inProgress: true,
   },
   {
     title: "RGAN XI",
